@@ -1,160 +1,58 @@
-import Header from './components/Header';
+import {useEffect,useState} from 'react';
 import ContactForm from './components/ContactForm';
-import WebsitePreview from './components/WebsitePreview';
-import StartupIntro from './components/StartupIntro';
+import ThemeToggle from './components/ThemeToggle';
+import Icon from './components/Icon';
+import Illustration from './components/Illustration';
+import ScrollRibbon from './components/ScrollRibbon';
+import MotionMotif from './components/MotionMotif';
+import useScrollMotion from './hooks/useScrollMotion';
+import Purpose from './components/Purpose';
+import {services,projects,articles,questions,steps} from './content';
 
-// Keep section links consistent, including links to the sticky header.
-function handleSectionLink(event) {
-  const link = event.target.closest('a[href^="#"]');
-  if (!link || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-  const target = document.getElementById(link.hash.slice(1));
-  if (!target) return;
-  event.preventDefault();
-  const offset = document.querySelector('.site-header').offsetHeight + 20;
-  const top = link.hash === '#top' ? 0 : Math.max(0, target.getBoundingClientRect().top + window.scrollY - offset);
-  window.scrollTo({ top, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-  window.history.replaceState(null, '', link.hash);
-  const focusTarget = link.hash === '#top' ? target.querySelector('a') : target;
-  if (!focusTarget.hasAttribute('tabindex')) focusTarget.setAttribute('tabindex', '-1');
-  focusTarget.focus({ preventScroll: true });
-}
-
-// Edit these lists to update the services and process shown on the page.
-const services = [
-  { title: 'Business websites', description: 'A professional home for your business, with clear services, your story, and an easy way to get in touch.' },
-  { title: 'Landing pages', description: 'Give your product or idea a focused page with a clear next step.' },
-  { title: 'Portfolio websites', description: 'Bring your work, experience, and personality together in one place.' },
-];
-
-const steps = [
-  { title: 'Discover', description: 'We learn about your business, customers, and what success means to you.' },
-  { title: 'Design', description: 'We shape the structure, content, and visual direction around your brand.' },
-  { title: 'Develop', description: 'We build a responsive website, keeping you involved as it takes shape.' },
-  { title: 'Review & launch', description: 'We review the details together and prepare your website for launch.' },
-];
-
-const questions = [
-  { question: 'Do you work with my type of business?', answer: 'We build websites for businesses across industries, including retail, hospitality, education, professional services, and travel. Your audience and requirements shape the project.' },
-  { question: 'Can I start with just an idea?', answer: 'Yes. Share what you have in mind and we can help you work out the pages and content you need.' },
-  { question: 'Will my website work on phones?', answer: 'Yes. We design layouts for phones, tablets, and desktop screens.' },
-  { question: 'Can you improve my existing website?', answer: 'Share your current site and the changes you need. We can review it together and discuss the next steps.' },
-];
-
-export default function App() {
-  return <div onClick={handleSectionLink}>
-    <a className="skip-link" href="#main">Skip to content</a>
-    <Header />
-
-    <main id="main">
-      <div className="hero-area">
-      <StartupIntro />
-      <section className="container hero">
-        <div className="hero-content">
-          <p className="eyebrow hero-eyebrow"><span aria-hidden="true" /> YOUR BUSINESS. YOUR NEXT CHAPTER.</p>
-          <h1>Your business deserves <span>a remarkable website.</span></h1>
-          <p className="hero-copy">From your first big idea to an established business, we create websites that tell your story, connect with your customers, and make the next step easy.</p>
-          <div className="hero-actions">
-            <a className="button" href="#contact">Let’s build your website ↗</a>
-            <a className="text-link" href="#services">Explore our services ↓</a>
-          </div>
-          <p className="hero-note">Personal attention. Clear communication. Built around you.</p>
-        </div>
-        <WebsitePreview />
-      </section>
-      </div>
-
-      <div className="container studio-line" aria-label="Our approach">
-        <span>GOOD DESIGN IS GOOD BUSINESS</span>
-        <p>Responsive by design</p><p>Clear, useful content</p><p>Your brand at the centre</p>
-      </div>
-
-      <section className="container section" id="services">
-        <p className="eyebrow">01 / What we do</p>
-        <h2>One team for the website you need.</h2>
-        <p className="section-copy">A fresh start, a new offer, or a better way to show your work. We shape the website around what your business needs.</p>
-        <div className="service-list">
-          {services.map((service, index) => <article className="service-row" key={service.title}>
-            <h3><span className="service-number">0{index + 1}</span>{service.title}</h3>
-            <p>{service.description}</p>
-            <a className="text-link" href="#contact">Let’s talk ↗</a>
-          </article>)}
-        </div>
-      </section>
-
-      <section className="industry-band" id="industries">
-        <div className="container industry-layout">
-          <div><p className="eyebrow">Different industries. The same care.</p><h2>Whatever you do,<br />let’s put it online.</h2><p>Every business has a different story. Your website should reflect yours.</p><a className="text-link" href="#contact">Tell us about your business ↗</a></div>
-          <ul className="industry-list">{['Retail & local businesses', 'Restaurants & hospitality', 'Education & training', 'Professional services', 'Travel & experiences', 'Startups & personal brands'].map((industry) => <li key={industry}><span>{industry}</span><span aria-hidden="true">↗</span></li>)}</ul>
-        </div>
-      </section>
-
-      <section className="container section why-section" id="about">
-        <div><p className="eyebrow">A partner, from the first conversation</p><h2>Small team.<br />Big care for the details.</h2><p className="section-copy">We are TechieAmigoes. We work closely with you to understand what makes your business different, then turn that understanding into a thoughtful digital experience.</p><a className="text-link" href="#contact">Get to know us through your next project ↗</a></div>
-        <div className="benefit-list">
-          <div><span>01</span><h3>Your brand, thoughtfully expressed</h3><p>A clear visual identity and a message that feels like your business.</p></div>
-          <div><span>02</span><h3>A good experience on every screen</h3><p>Layouts that make your content easy to explore on phones and desktops.</p></div>
-          <div><span>03</span><h3>A process you can be part of</h3><p>Clear decisions, honest conversations, and room for your feedback.</p></div>
-        </div>
-      </section>
-
-      <section className="container section" id="process">
-        <p className="eyebrow">02 / How we work</p>
-        <h2>Your idea, shaped into a website.</h2>
-        <p className="section-copy">You stay involved. We keep the work understandable and the next step clear.</p>
-        <div className="grid">
-          {steps.map((step, index) => <article className="step" key={step.title}>
-            <span className="number">0{index + 1}</span>
-            <h3>{step.title}</h3><p>{step.description}</p>
-          </article>)}
-        </div>
-      </section>
-
-      <section className="container section" id="faq">
-        <p className="eyebrow">03 / Before we begin</p>
-        <h2>Good questions, clear answers.</h2>
-        <div className="faq-list">
-          {questions.map(({ question, answer }) => <details key={question} name="faq">
-            <summary>{question}</summary><p>{answer}</p>
-          </details>)}
-        </div>
-      </section>
-
-      <section className="container section" id="contact">
-        <div className="contact-banner">
-          <div className="contact-banner-copy">
-            <p className="eyebrow">FROM A FIRST IDEA TO YOUR NEXT CHAPTER</p>
-            <h2>Good things start<br />with <span>a conversation.</span></h2>
-            <p>Tell us what you’re building. We’ll help you find the right direction for your website.</p>
-          </div>
-          <div className="contact-banner-action">
-            <a className="button" href="#project-form">Share your idea <span aria-hidden="true">↗</span></a>
-            <span>Your business. Your vision. Our attention.</span>
-          </div>
-        </div>
-        <div className="contact-layout">
-          <div>
-            <p className="eyebrow">04 / Let’s build something</p>
-            <h2>Tell us about your next website.</h2>
-            <p>Start with your idea, your audience, and what you want your website to do.</p>
-            <a className="contact-email" href="mailto:techieamigoes@gmail.com">techieamigoes@gmail.com ↗</a>
-            <p><a className="text-link" href="https://mail.google.com/mail/?view=cm&fs=1&to=techieamigoes%40gmail.com" target="_blank" rel="noopener noreferrer">Contact us in Gmail ↗</a></p>
-            <p className="muted">Have an idea? Fill in the form to prepare an email to our team, or contact us directly.</p>
-          </div>
-          <ContactForm />
-        </div>
-      </section>
-    </main>
-
-    <footer className="footer">
-      <div className="container footer-main">
-      <div className="footer-about">
-        <strong className="footer-brand">Techie<span>Amigoes</span></strong>
-        <p>We design and build business websites, landing pages, and portfolios that bring your ideas to life.</p>
-      </div>
-      <nav className="footer-nav" aria-label="Footer navigation"><span>Explore</span><a href="#services">Our services</a><a href="#industries">Industries</a><a href="#process">Our process</a><a href="#faq">FAQs</a></nav>
-      <div className="footer-contact"><span>Let’s create something together</span><a href="mailto:techieamigoes@gmail.com">techieamigoes@gmail.com ↗</a><p>Your business. A website that feels like you.</p></div>
-      </div>
-      <div className="container footer-bottom"><span>© {new Date().getFullYear()} TechieAmigoes</span><a href="#top">Back to top ↑</a></div>
-    </footer>
-  </div>;
-}
+function Brand(){return <a href="/" className="brand" aria-label="Techie Amigoes home"><img className="logo-light" src="/techieamigoes-logo-light.png" width="200" height="45" alt="Techie Amigoes"/><img className="logo-dark" src="/techieamigoes-logo.jpg" width="200" height="45" alt="Techie Amigoes"/></a>;}
+function Header(){const [open,setOpen]=useState(false);useEffect(()=>{const close=e=>{if(e.key==='Escape'){setOpen(false);document.querySelector('.menu-toggle')?.focus();}};window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close);},[]);return <header className="site-header"><div className="container header-inner"><Brand/><nav aria-label="Main navigation" id="navigation" className={'navigation'+(open?' open':'')}><a href="/" aria-current={location.pathname==='/'?'page':undefined}>Home</a><div className="nav-dropdown"><a href="/services">Services <span aria-hidden="true"><Icon name="chevron-down" size={13}/></span></a><div className="dropdown-panel">{services.map(s=><a key={s.slug} href={'/services/'+s.slug}>{s.title}</a>)}</div></div><a href="/work">Our Work</a><a href="/about">About Us</a><a href="/#technology">Tech Stack</a><a href="/contact">Contact</a></nav><a className="button small header-cta" href="/contact">Let's Talk <Icon name="arrow-up-right" size={16}/></a><ThemeToggle/><button className="menu-toggle" aria-expanded={open} aria-controls="navigation" onClick={()=>setOpen(!open)}><span>{open?'Close':'Menu'}</span><Icon name={open?'close':'menu'} size={17}/></button></div></header>;}
+function Mockup({variant=0,compact=false}){const p=projects[variant%3];return <div className={'mockup scene-'+variant+(compact?' compact':'')} role="img" aria-label={p.name+' fictional concept: desktop and mobile interface preview'}><div className="mock-window"><div className="window-bar"><i/><i/><i/><span>{p.name.toLowerCase()} · concept preview</span></div><div className="mock-nav"><b>{p.name.toUpperCase()}<em>®</em></b><span>Discover &nbsp; About &nbsp; Contact <Icon name="arrow-up-right" size={16}/></span></div>{variant===2?<div className="dashboard"><aside>Overview<br/><br/>Projects<br/><br/>Analytics<br/><br/>Settings</aside><div><small>YOUR WORK, IN FOCUS</small><h4>A little clarity.<br/>A lot of possibility.</h4><div className="chart">{[30,55,43,72,59,85,96].map((h,i)=><i key={i} style={{height:h+'%'}}/>)}</div><div className="mock-metrics"><span>Plan your day</span><span>Keep moving <Icon name="arrow-up-right" size={16}/></span></div></div></div>:<div className="mock-body"><div><small>{variant===0?'SPACES FOR A SLOWER LIFE':'THOUGHTFULLY MADE. EVERY DAY.'}</small><h4>{variant===0?<>Room to<br/>feel at home.</>:<>Less, but<br/>better.</>}</h4><p>{variant===0?'Considered spaces. Meaningful living.':'Objects with purpose. Designed to stay.'}</p><span className="mock-button">{variant===0?'Explore our spaces':'Shop the collection'} <Icon name="arrow-up-right" size={16}/></span></div><div className="mock-art"><div className="arch"/><div className="vase"/><div className="pedestal"/></div></div>}</div><div className="mock-phone"><div className="phone-notch"/><small>{p.name.toUpperCase()}</small><div className="phone-art"/><b>{variant===2?'Make space for great work.':'Made for your everyday.'}</b><span>Explore <Icon name="arrow-up-right" size={16}/></span></div></div>;}
+function TechVisual({kind=0}){return <div className={'tech-visual visual-'+kind} aria-hidden="true"><div className="visual-orbit"/><div className="visual-sheet"><div className="mini-top"><i/><i/><i/></div>{kind===1?<div className="product-tiles"><i/><i/><i/></div>:kind===2?<div className="code-lines">{'<build>'}<br/>&nbsp; ideas.into(reality)<br/>{'</build>'}</div>:kind===3?<div className="wireframes"><i/><i/><i/></div>:kind===4?<div className="shield"><Icon name="check" size={13}/></div>:kind===5?<div className="bars">{[35,55,46,75,90].map((h,i)=><i key={i} style={{height:h+'%'}}/>)}</div>:<><div className="mini-title"/><div className="mini-copy"/><div className="mini-block"/></>}</div><span className="floating-icon"><Icon type={kind}/></span><span className="accent-cube"/></div>;}
+function Heading({label,title,copy,children}){return <div className="section-heading"><div><p className="eyebrow">{label}</p><h2>{title}</h2>{copy&&<p className="section-copy">{copy}</p>}</div>{children}</div>;}
+function ServicesList(){const tags=['Design + Development','Commerce + Conversion','Product + Engineering','Research + Experience','Care + Continuity','Search + Strategy'];return <div className="services-list">{services.map((s,i)=><a className="service-line" key={s.slug} href={'/services/'+s.slug} aria-label={'Explore '+s.title}><span className="service-line-number">0{i+1}</span><span className="service-line-icon"><Icon type={i}/></span><div className="service-line-heading"><span>{tags[i]}</span><h3>{s.title}</h3></div><p>{s.description}</p><span className="service-line-action" aria-hidden="true"><Icon name="arrow-up-right" size={22}/></span></a>)}</div>;}
+function ProjectGrid({filter='All'}){return <div className="projects-grid">{projects.filter(p=>filter==='All'||p.category===filter).map(p=><article className="project-card reveal" key={p.slug}><a className="project-image" href={'/work/'+p.slug}><Mockup variant={projects.indexOf(p)} compact/></a><div className="project-meta"><span>{p.category}</span><span className="concept-label">Fictional concept</span></div><h3><a href={'/work/'+p.slug}>{p.name} <span><Icon name="arrow-up-right" size={16}/></span></a></h3><p>{p.description}</p></article>)}</div>;}
+function ArticleGrid(){return <div className="articles-grid">{articles.map((a,i)=><article key={a.slug}><a href={'/insights/'+a.slug} className={'article-image article-'+i}><TechVisual kind={[0,3,1][i]}/><span>{['A better first impression.','Designed for people.','Your next storefront.'][i]}</span></a><p className="article-meta">{a.category} <span>· {a.time} min read</span></p><h3><a href={'/insights/'+a.slug}>{a.title} <Icon name="arrow-up-right" size={16}/></a></h3><p>{a.excerpt}</p></article>)}</div>;}
+function Process(){return <section className="container section" id="process"><Heading label="HOW WE MAKE IT HAPPEN" title="From First Idea to Digital Success." copy="A simple, transparent process designed to take your project from concept to launch."/><div className="process-grid"><span className="process-track" aria-hidden="true"/>{steps.map(([t,c],i)=><article key={t}><span className="step-number">0{i+1}</span><Icon name={['search','design','code','rocket'][i]}/><h3>{t}</h3><p>{c}</p></article>)}</div></section>;}
+function CTA(){return <section className="cta-section"><div className="container cta-inner"><div><p className="eyebrow">BIG IDEAS START WITH A HELLO</p><h2>Have an Idea?<br/>Let's Make It Happen.</h2><p>Whether you're starting something new or taking your existing business online, we're ready to help you build what's next.</p><div className="actions"><a className="button white" href="/contact">Tell Us About Your Project <Icon name="arrow-up-right" size={16}/></a><a className="light-link" href="mailto:techieamigoes@gmail.com">Talk to Our Team <Icon name="arrow-up-right" size={16}/></a></div></div><div className="cta-art"><MotionMotif kind="launch"/></div></div></section>;}
+function Footer(){return <footer><div className="container footer-grid"><div><Brand/><p>Building digital experiences that help ambitious businesses move forward.</p><a href="mailto:techieamigoes@gmail.com">Say hello <Icon name="arrow-up-right" size={16}/></a></div><div><h3>Services</h3>{services.map(s=><a href={'/services/'+s.slug} key={s.slug}>{s.short}</a>)}</div><div><h3>Company</h3>{[['About Us','/about'],['Our Work','/work'],['Our Process','/#process'],['Insights','/insights'],['Contact','/contact']].map(([t,h])=><a key={h} href={h}>{t}</a>)}</div><div><h3>Let's Connect</h3><a href="mailto:techieamigoes@gmail.com">techieamigoes@gmail.com <Icon name="arrow-up-right" size={16}/></a><p>A fresh idea or your next big chapter. We'd love to hear it.</p><a href="/contact">Start a project <Icon name="arrow-up-right" size={16}/></a></div></div><div className="container footer-bottom"><span>© {new Date().getFullYear()} Techie Amigoes</span><div><a href="/privacy">Privacy Policy</a><a href="/terms">Terms & Conditions</a><a href="#top">Back to top <Icon name="arrow-up" size={16}/></a></div></div></footer>;}
+function Home(){return <><section className="hero container reference-hero"><div className="hero-copy"><p className="eyebrow"><span className="status-dot"/> YOUR DIGITAL GROWTH PARTNER</p><h1>We Build Digital Experiences That <span>Move Your Business Forward.</span></h1><p>From stunning websites to powerful digital products, we transform your ideas into technology your customers love.</p><div className="actions"><a className="button" href="/contact">Start a Project <span><Icon name="arrow-up-right" size={16}/></span></a><a className="text-link" href="/work">Explore Our Work <Icon name="arrow-up-right" size={16}/></a></div><div className="hero-principles"><span>Clarity in strategy</span><span>Care in design</span><span>Purpose in technology</span></div><div className="hero-note"><span className="note-symbol"><Icon name="sparkles" size={29}/></span><span>Your ideas. Our technology.<br/>Unlimited possibilities.</span></div></div><div className="hero-art"><Illustration kind="digital-team" priority className="hero-illustration"/></div></section>
+<div className="trust-strip"><div className="container">{['Strategy-Led Solutions','Built Around Your Goals','Responsive by Design','Support Beyond Launch'].map((t,i)=><div key={t}><Icon name={['target','people','mobile','shield'][i]}/><span>{t}</span></div>)}</div></div>
+<ScrollRibbon/><Purpose/><section className="container section about-split"><div><p className="eyebrow">GOOD TECHNOLOGY. REAL POSSIBILITIES.</p><h2>More Than Just Websites.<br/><span>We Build Digital Growth.</span></h2><p className="section-copy">Your business deserves more than an online presence. It deserves a digital experience that builds trust, attracts customers and creates opportunities.</p><a className="text-link" href="/about">Learn About Us <Icon name="arrow-up-right" size={16}/></a><div className="values">{[['Understand Your Vision','We start by understanding your business, audience and goals.'],['Build With Purpose','Every design and technical decision is focused on usability and performance.'],['Grow With Confidence','We help you maintain and improve your digital presence beyond launch.']].map(([t,c],i)=><div key={t}><span>0{i+1}</span><div><h3>{t}</h3><p>{c}</p></div></div>)}</div></div><div className="about-art"><TechVisual kind={3}/><div className="about-sticker"><span>Design + Development</span><b>Better, together.</b><Icon type={2}/></div></div></section>
+<section className="soft-section services-section" id="services"><div className="container section"><Heading label="WHAT WE CAN BUILD TOGETHER" title="Everything You Need to Grow Your Business Online." copy="From your first website to advanced digital platforms, we deliver technology solutions designed around your business."><div className="section-heading-side"><MotionMotif kind="services"/><a className="text-link" href="/services">Explore all services <Icon name="arrow-up-right" size={16}/></a></div></Heading><ServicesList/></div></section>
+<section className="container section"><Heading label="THE TECHIE AMIGOES DIFFERENCE" title="Technology Should Make Business Easier." copy="We combine thoughtful design, practical technology and a business-first mindset to create solutions that make a real difference."/><div className="why-grid"><div className="why-main"><p>THE RIGHT IDEAS.<br/>THE RIGHT TECHNOLOGY.</p><h3>Built around<br/>your next chapter.</h3><TechVisual kind={2}/></div>{[['Business-First Thinking','We focus on what your business actually needs.'],['Design That Connects','Engaging experiences that make a strong first impression.'],['Built for Performance','Speed, responsiveness and usability, considered from the start.'],['Reliable Partnership','Clear communication and long-term relationships.']].map(([t,c],i)=><article key={t}><Icon name={['target','design','zap','people'][i]}/><h3>{t}</h3><p>{c}</p></article>)}</div></section>
+<section className="work-section"><div className="container section"><Heading label="A LOOK AT THE POSSIBILITIES" title="Good Work Speaks for Itself." copy="Explore how thoughtful design and technology can bring different business ideas to life."><a className="text-link" href="/work">View All Projects <Icon name="arrow-up-right" size={16}/></a></Heading><ProjectGrid/></div></section>
+<section className="container section"><Heading label="BUILT FOR YOUR WORLD" title="Digital Solutions for Every Kind of Ambition."><MotionMotif kind="industries"/></Heading><div className="industry-grid">{[['Startups & Entrepreneurs','Give your next big idea a clear digital starting point.'],['Retail & E-commerce','Turn browsing into a thoughtful shopping experience.'],['Education & Learning','Make knowledge easier to discover and access.'],['Healthcare & Wellness','Create approachable information and enquiry journeys.'],['Professional Services','Show your expertise and make the next step simple.'],['Real Estate','Bring properties and places into focus.'],['Hospitality & Travel','Help people discover their next experience.'],['Personal Brands','Build a digital presence that feels like you.']].map(([t,c],i)=><article key={t}><Icon name={['rocket','cart','education','health','business','building','travel','person'][i]}/><h3>{t}</h3><p>{c}</p></article>)}</div></section>
+<div className="soft-section"><Process/></div><section className="container section stack-section" id="technology"><Heading label="A SOLID FOUNDATION" title="Built With Modern Technology." copy="Proven tools for reliable digital experiences. This website uses the technologies below; your project stack is agreed around its requirements."><MotionMotif kind="stack"/></Heading><div className="stack-grid">{[['code','HTML5'],['paintbrush','CSS3'],['file','JavaScript'],['component','React'],['zap','Vite']].map(([s,t])=><div key={t}><b aria-hidden="true"><Icon name={s} size={27}/></b><span>{t}</span></div>)}</div></section>
+<section className="commitment"><div className="container section commitment-grid"><div><p className="eyebrow">OUR COMMITMENT TO YOU</p><h2>Your Business Goals Deserve the Right Technology Partner.</h2><p>We believe great digital products begin with understanding people. That's why we focus on creating useful, accessible and thoughtfully engineered solutions.</p><ul>{['Transparent communication','Clear project scope','Thoughtful design','Quality-focused development','Post-launch support'].map(t=><li key={t}><span><Icon name="check" size={13}/></span>{t}</li>)}</ul></div><div className="commitment-art"><TechVisual kind={4}/><span>A shared vision.<br/><b>A stronger outcome.</b></span></div></div></section>
+<section className="container testimonial-section"><p className="eyebrow">BUILT ON TRUST</p><h2>Relationships Built on Great Work.</h2><div className="testimonial-empty"><span aria-hidden="true"><Icon name="quote" size={36}/></span><p>Good partnerships begin with an honest conversation.</p><small>Client stories will appear here when approved feedback is available.</small><a className="text-link" href="/contact">Start our next conversation <Icon name="arrow-up-right" size={16}/></a></div></section>
+<section className="container section"><Heading label="THE IDEAS BEHIND BETTER DIGITAL" title="Fresh Ideas for Your Digital Growth."><a className="text-link" href="/insights">Explore All Insights <Icon name="arrow-up-right" size={16}/></a></Heading><ArticleGrid/></section>
+<section className="soft-section"><div className="container section faq-layout"><div><p className="eyebrow">LET'S CLEAR THINGS UP</p><h2>Questions?<br/>We've Got Answers.</h2><p>Something else on your mind?</p><a className="text-link" href="/contact">Ask our team <Icon name="arrow-up-right" size={16}/></a></div><div className="faq-list">{questions.map(([q,a])=><details key={q} name="faq"><summary>{q}<span aria-hidden="true"><Icon name="plus" size={20}/></span></summary><p>{a}</p></details>)}</div></div></section><CTA/></>;}
+function PageIntro({label,title,copy}){return <section className="container page-intro"><p className="eyebrow">{label}</p><h1>{title}</h1>{copy&&<p>{copy}</p>}</section>;}
+function Work(){const [filter,setFilter]=useState('All');return <><PageIntro label="OUR WORK / CONCEPT EXPLORATIONS" title="Ideas made tangible." copy="Three fictional concepts exploring different business needs. These are design demonstrations, not completed client commissions."/><section className="container section page-content"><div className="filters" aria-label="Filter projects">{['All',...projects.map(p=>p.category)].map(t=><button key={t} aria-pressed={t===filter} onClick={()=>setFilter(t)}>{t}</button>)}</div><ProjectGrid filter={filter}/></section><CTA/></>;}
+function Contact(){return <><PageIntro label="LET'S BUILD WHAT'S NEXT" title="Big possibilities. One conversation." copy="Tell us a little about your idea, your business and where you want to go."/><section className="container contact-layout section page-content"><div><h2>Your next chapter starts here.</h2><p>Have a brief ready? Still working out the details? Either way, we'd love to hear from you.</p><a className="contact-email" href="mailto:techieamigoes@gmail.com">techieamigoes@gmail.com <Icon name="arrow-up-right" size={16}/></a><div className="contact-note"><Icon type={4}/><h3>What happens next?</h3><p>Send your enquiry by email. We can then discuss your goals, clarify the scope and agree on the right next step together.</p></div></div><ContactForm services={services}/></section></>;}
+function About(){return <><PageIntro label="ABOUT TECHIE AMIGOES" title="Your ideas. Our technology. A shared ambition." copy="We turn your ideas into powerful digital experiences that help your business grow."/><section className="container about-split section page-content"><div><h2>Technology with people at the centre.</h2><p>Techie Amigoes is a technology partner for individuals, founders and businesses building their digital presence. We bring thoughtful design and practical development together, from an initial website to a more ambitious digital product.</p><h3>One team, working with you.</h3><p>Our approach connects strategy, interface design and development. We begin with your audience, priorities and the experience you want to create.</p><h3>Clear thinking. Shared progress.</h3><p>We believe in accessible experiences, understandable decisions and a scope everyone can work from. We keep the conversation open as your project takes shape.</p><a className="button" href="/contact">Meet us through your next project <Icon name="arrow-up-right" size={16}/></a></div><Illustration kind="collaboration" className="about-illustration"/></section><Process/><CTA/></>;}
+function Detail({kind,slug}){const list=kind==='services'?services:kind==='work'?projects:articles;const item=list.find(x=>x.slug===slug);if(!item)return <NotFound/>;return <><PageIntro label={kind==='work'?item.category+' / FICTIONAL CONCEPT':kind==='insights'?item.category+' / '+item.time+' MIN READ':'OUR SERVICES'} title={item.title||item.name} copy={item.description||item.excerpt}/><section className="container section page-content detail-layout"><div className="detail-main">{kind==='services'?<><TechVisual kind={services.indexOf(item)}/><h2>Made around your business.</h2><p>{item.description} We start by understanding your audience, goals and current setup, then agree a practical scope and technical approach with you.</p><h3>What we can plan together</h3><ul>{item.items.map(t=><li key={t}>{t}</li>)}</ul><h3>A clear path from brief to launch</h3><p>We agree requirements first, shape the design with your feedback, then build and review across relevant screen sizes. Integrations, content ownership, maintenance and handover are discussed before work begins.</p><h3>Define success before we start</h3><p>Share your priorities, your audience and the tasks your website or product needs to support. We can identify essential features, plan the content and separate launch requirements from later improvements.</p></>:kind==='work'?<><Mockup variant={projects.indexOf(item)}/><p className="disclosure">Fictional concept project. No client engagement, launch or measured business results are claimed.</p><h2>{item.name}: the design brief</h2><p>{item.brief}</p><h3>The approach</h3><p>{item.approach}</p><h3>Designed to explore</h3><ul>{item.items.map(t=><li key={t}>{t}</li>)}</ul></>:<><p className="article-lead">{item.excerpt}</p>{item.sections.map(([t,c])=><section key={t}><h2>{t}</h2><p>{c}</p></section>)}<h2>Start with your next useful step</h2><p>Write down your audience, the main task they need to complete and the outcome you want. A useful website brief starts with those three things.</p></>}</div><aside className="detail-aside"><p className="eyebrow">YOUR NEXT CHAPTER</p><h3>Let's put your ideas to work.</h3><p>Share your goals and we'll help shape a practical starting point.</p><a className="button" href="/contact">Start a Project <Icon name="arrow-up-right" size={16}/></a><a className="text-link" href={'/'+kind}><Icon name="arrow-left" size={16}/> Back to {kind==='work'?'our work':kind}</a></aside></section><CTA/></>;}
+function Legal({terms}){const content=terms?[
+['Using this website','This website introduces Techie Amigoes and its services. You may browse the content and contact us to discuss a project. Do not misuse the website, interfere with its operation or submit unlawful material.'],['Project agreements','Website content is general information, not a binding quotation. Project scope, deliverables, fees, schedule, intellectual property, revisions and support must be agreed separately in writing before work starts.'],['Concept work and content','Portfolio concepts are fictional design demonstrations and do not represent commissioned client work or measured outcomes. Site text, visual concepts and branding may not be republished as your own. Third-party marks remain the property of their owners.'],['External services','Email and external links are provided for convenience. Those services operate under their own terms. We cannot guarantee the availability of this website or third-party services.'],['Questions','Contact techieamigoes@gmail.com for questions or a project-specific agreement. Nothing here excludes rights that cannot lawfully be excluded.']
+]:[['Information you choose to share','The enquiry form prepares a draft in your email application. Your entries are not submitted to or stored by this website. If you send the draft, Techie Amigoes receives the information you include by email. Avoid sending passwords or sensitive personal information.'],['How enquiry information is used','Information you send is used to respond, understand your requirements and discuss potential work. Gmail and your chosen email provider process messages under their own privacy policies.'],['Cookies and technical information','This version does not use analytics, advertising cookies or website accounts. Your light or dark theme preference is saved in local storage on your device. The hosting provider may process technical request information to operate and protect the site. Google Fonts may receive standard connection information when typography loads.'],['Retention and your choices','Correspondence is kept as needed for the conversation and any resulting business relationship or applicable obligations. Email us to ask about access, correction or deletion of information you have shared.'],['Contact','For privacy questions, email techieamigoes@gmail.com. This notice should be reviewed if analytics, direct form submission or other processing services are added.']];return <><PageIntro label="WEBSITE INFORMATION" title={terms?'Terms & Conditions':'Privacy Policy'} copy="Last updated: 15 November 2026"/><article className="container section legal page-content">{content.map(([t,c])=><section key={t}><h2>{t}</h2><p>{c}</p></section>)}</article></>;}
+function NotFound(){return <><PageIntro label="404 / PAGE NOT FOUND" title="Let's get you back on track." copy="This page doesn't exist. Explore our services or tell us what you have in mind."/><div className="container section"><a className="button" href="/">Back to Home <Icon name="arrow-up-right" size={16}/></a></div></>;}
+export default function App(){useScrollMotion();const path=location.pathname.replace(/\/$/,'')||'/';const parts=path.split('/').filter(Boolean);const page=path==='/'?<Home/>:path==='/services'?<><PageIntro label="OUR SERVICES" title="The right technology for your next move." copy="Explore our capabilities. Scope and technology are selected around your project requirements."/><section className="container section page-content"><ServicesList/></section><CTA/></>:path==='/work'?<Work/>:path==='/about'?<About/>:path==='/contact'?<Contact/>:path==='/insights'?<><PageIntro label="INSIGHTS & RESOURCES" title="A little clarity for your digital journey." copy="Practical reading for businesses thinking about what to build next."/><section className="container section page-content"><ArticleGrid/></section><CTA/></>:path==='/privacy'?<Legal/>:path==='/terms'?<Legal terms/>:parts.length===2&&['services','work','insights'].includes(parts[0])?<Detail kind={parts[0]} slug={parts[1]}/>:<NotFound/>;
+useEffect(()=>{
+const list=parts[0]==='services'?services:parts[0]==='work'?projects:articles;
+const detail=parts.length===2?list.find(item=>item.slug===parts[1]):null;
+const titles={'/':'Your Digital Growth Partner','/about':'About Us','/services':'Our Services','/work':'Our Work','/insights':'Insights & Resources','/contact':'Start a Project','/privacy':'Privacy Policy','/terms':'Terms & Conditions'};
+document.title=(detail?.title||detail?.name||titles[path]||'Page Not Found')+' | Techie Amigoes';
+const description=detail?.description||detail?.excerpt||document.querySelector('h1')?.textContent;
+for(const selector of ['meta[name="description"]','meta[property="og:description"]']){const el=document.querySelector(selector);if(el)el.content=description;}
+const ogTitle=document.querySelector('meta[property="og:title"]');if(ogTitle)ogTitle.content=document.title;
+const origin=document.querySelector('link[rel="canonical"]')?.href||location.origin;
+const canonical=new URL(path,origin).href;
+document.querySelector('link[rel="canonical"]')?.setAttribute('href',canonical);
+document.querySelector('meta[property="og:url"]')?.setAttribute('content',canonical);
+},[]);
+return <div id="top"><a className="skip-link" href="#main">Skip to content</a><Header/><div className="reading-progress" aria-hidden="true"/><main id="main">{page}</main><Footer/></div>;}

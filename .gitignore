@@ -1,3 +1,8 @@
 node_modules/
 dist/
-.env.local
+.env*
+!.env.example
+.qa-browser*/
+qa/
+.npm-cache/
+.openai/

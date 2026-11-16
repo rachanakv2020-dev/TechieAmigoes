@@ -1,21 +1,31 @@
 ﻿<!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#000000">
-  <title>TechieAmigoes | Websites built around your vision</title>
-  <meta name="description" content="TechieAmigoes plans and builds clear, thoughtful websites around your business, audience, and goals.">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="TechieAmigoes | Websites built around your vision">
-  <meta property="og:description" content="A hands on web team for businesses and founders who need a website shaped around their requirements.">
-  <meta property="og:image" content="techieamigoes-logo.jpg">
-  <meta name="twitter:card" content="summary">
-  <link rel="icon" type="image/jpeg" href="techieamigoes-icon.jpg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B1F46">
+<script>
+try {
+  var savedTheme = localStorage.getItem('techieamigoes_theme');
+  var initialTheme = savedTheme === 'dark' || savedTheme === 'light' ? savedTheme : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.dataset.theme = initialTheme;
+  document.querySelector('meta[name="theme-color"]').content = initialTheme === 'dark' ? '#090b10' : '#ffffff';
+} catch (_) {
+  document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+</script>
+<title>Techie Amigoes | Your Digital Growth Partner</title>
+<meta name="description" content="Thoughtful websites, e-commerce and digital products. Techie Amigoes helps ambitious businesses turn ideas into useful digital experiences.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Techie Amigoes | Your Digital Growth Partner">
+<meta property="og:description" content="Thoughtful websites, e-commerce and digital products for your next chapter.">
+<meta property="og:image" content="https://techie-amigoes-fdkc.vercel.app/social-card.svg">
+<meta property="og:url" content="https://techie-amigoes-fdkc.vercel.app/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://techie-amigoes-fdkc.vercel.app/">
+<link rel="icon" type="image/jpeg" href="/techieamigoes-icon.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 </head>
 <body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body>
 </html>
-

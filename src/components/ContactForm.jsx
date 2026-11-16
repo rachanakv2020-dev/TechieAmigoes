@@ -1,39 +1,9 @@
-import { useState } from 'react';
-
-export default function ContactForm() {
-  const [status, setStatus] = useState('');
-  const [gmailLink, setGmailLink] = useState('');
-
-  function handleSubmit(event) {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    if (!data.get('name').trim() || !data.get('details').trim()) {
-      setStatus('Please add your name and a few project details.');
-      return;
-    }
-    const subject = 'Website idea from ' + data.get('name').trim();
-    const body = `Name: ${data.get('name').trim()}\nEmail: ${data.get('email').trim()}\n\nProject idea:\n${data.get('details').trim()}`;
-    const recipient = 'techieamigoes@gmail.com';
-    setGmailLink(`https://mail.google.com/mail/?view=cm&fs=1&to=${recipient}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`);
-    setStatus('Your email app should open with your idea filled in. Review the message and press Send there. If it does not open, use Gmail below or email us directly.');
-    window.location.href = `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  }
-
-  return <form id="project-form" className="project-form" onSubmit={handleSubmit}
-    onInvalid={() => setStatus('Please complete the required fields and enter a valid email address.')}
-    onInput={() => { setStatus(''); setGmailLink(''); }}>
-    <label htmlFor="name">Your name</label>
-    <input id="name" name="name" autoComplete="name" required maxLength={100} />
-
-    <label htmlFor="email">Email address</label>
-    <input id="email" name="email" type="email" autoComplete="email" required maxLength={254} />
-
-    <label htmlFor="details">What would you like to build?</label>
-    <textarea id="details" name="details" rows={5} placeholder="Tell us about your idea, who it is for, and what you want to achieve." required maxLength={1500} />
-
-    <p className="muted" id="email-help">This opens a draft in your email app. You review and send it from there.</p>
-    <button className="button" type="submit" aria-describedby="email-help">Share your idea by email ↗</button>
-    <p className="form-status" role="status">{status}</p>
-    {gmailLink && <a className="text-link" href={gmailLink} target="_blank" rel="noopener noreferrer">Open this draft in Gmail ↗</a>}
-  </form>;
+import Icon from './Icon';
+﻿import {useState} from 'react';
+export default function ContactForm({services}){
+const [status,setStatus]=useState('');const [draft,setDraft]=useState(null);const [busy,setBusy]=useState(false);
+async function submit(e){e.preventDefault();const form=e.currentTarget;const data=Object.fromEntries(new FormData(form));if(!data.name.trim()||!data.details.trim()){setStatus('Please add your name and a project description.');return;}setBusy(true);setStatus('');const endpoint=import.meta.env.VITE_ENQUIRY_ENDPOINT;
+if(endpoint){try{const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});if(!response.ok)throw Error();setStatus('Your enquiry has been submitted. Thank you for sharing your project.');form.reset();}catch{setStatus('Your enquiry could not be sent. Try again or email techieamigoes@gmail.com directly.');}finally{setBusy(false);}return;}
+const subject='Project enquiry from '+data.name.trim();const body=Object.entries(data).map(([k,v])=>`${k}: ${v}`).join('\n\n');setDraft({mail:`mailto:techieamigoes@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,gmail:`https://mail.google.com/mail/?view=cm&fs=1&to=techieamigoes%40gmail.com&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`});setStatus('Your draft is ready. Choose an email app below, review the message and press Send there. Nothing has been sent yet.');setBusy(false);}
+return <form className="project-form" onSubmit={submit} onInvalid={()=>setStatus('Please complete required fields and use a valid email address.')} onInput={()=>{setDraft(null);setStatus('');}}><div className="form-row"><label>Your name <span>*</span><input name="name" required autoComplete="name" maxLength={100} placeholder="Alex Morgan"/></label><label>Email address <span>*</span><input name="email" type="email" required autoComplete="email" maxLength={254} placeholder="you@business.com"/></label></div><label>Business name <small>(optional)</small><input name="business" autoComplete="organization" maxLength={150} placeholder="Your business or brand"/></label><div className="form-row"><label>Service required <span>*</span><select name="service" required defaultValue=""><option value="" disabled>Select a service</option>{services.map(s=><option key={s.slug}>{s.short}</option>)}<option>Help me decide</option></select></label><label>Project budget <small>(optional)</small><input name="budget" maxLength={100} placeholder="Amount and currency, or to discuss"/></label></div><label>Tell us about your project <span>*</span><textarea name="details" required rows={5} maxLength={2500} placeholder="What would you like to build? What does success look like for you?"/></label><p className="form-help">{import.meta.env.VITE_ENQUIRY_ENDPOINT?'Your details will be sent to our enquiry service.':'This form prepares an email draft. You review and send it through your email app.'} See our <a href="/privacy">Privacy Policy</a>.</p><button className="button" disabled={busy} type="submit">{busy?'Preparing…':import.meta.env.VITE_ENQUIRY_ENDPOINT?'Send Enquiry':'Prepare Project Enquiry'}<Icon name={busy?'loading':'arrow-up-right'} size={17} className={busy?'spin':''}/></button><p role="status" className="form-status">{status}</p>{draft&&<div className="draft-actions"><a className="text-link" href={draft.mail}>Open email app <Icon name="arrow-up-right" size={16}/></a><a className="text-link" href={draft.gmail} target="_blank" rel="noopener noreferrer">Open Gmail <Icon name="arrow-up-right" size={16}/></a></div>}</form>;
 }

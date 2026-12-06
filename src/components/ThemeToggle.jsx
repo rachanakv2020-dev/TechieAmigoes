@@ -38,6 +38,7 @@ export default function ThemeToggle() {
 
   return <button className="theme-toggle" type="button" onClick={toggle}
     aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+    aria-pressed={theme === 'dark'}
     title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>
     <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={19}/>
   </button>;

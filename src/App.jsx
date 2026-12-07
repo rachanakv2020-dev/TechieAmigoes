@@ -8,7 +8,8 @@ import MotionMotif from './components/MotionMotif';
 import useScrollMotion from './hooks/useScrollMotion';
 import Purpose from './components/Purpose';
 import NebulaHero from './components/NebulaHero';
-import CrownSplashBackground from './components/CrownSplashBackground';
+import TunnelWrap from './components/originkit/ui/tunnel-wrap';
+import RibbonGlow from './components/originkit/ui/ribbon-glow';
 import { services, projects, articles, questions, steps, routeMeta } from './content';
 
 function Brand() {
@@ -56,6 +57,13 @@ function Header() {
     };
   }, [currentPath]);
 
+  useEffect(() => {
+    if (!open) return undefined;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = previous; };
+  }, [open]);
+
   const closeMenu = () => setOpen(false);
 
   return (
@@ -64,28 +72,12 @@ function Header() {
         <Brand />
         <nav aria-label="Main navigation" id="navigation" className={'navigation' + (open ? ' open' : '')}>
           <a href="/" aria-current={currentPath === '/' ? 'page' : undefined} onClick={closeMenu}>Home</a>
-          <div className="nav-dropdown">
-            <a href="/services" aria-current={currentPath.startsWith('/services') ? 'page' : undefined} onClick={closeMenu}>
-              Services <span aria-hidden="true"><Icon name="chevron-down" size={14} /></span>
-            </a>
-            <div className="dropdown-panel">
-              {services.map((s) => (
-                <a key={s.slug} href={'/services/' + s.slug} onClick={closeMenu}>{s.title}</a>
-              ))}
-            </div>
-            <div className="mobile-sublinks">
-              {services.map((s) => (
-                <a key={s.slug} href={'/services/' + s.slug} onClick={closeMenu}>{s.short}</a>
-              ))}
-            </div>
-          </div>
-          <a href="/work" aria-current={currentPath.startsWith('/work') ? 'page' : undefined} onClick={closeMenu}>Our Work</a>
-          <a href="/about" aria-current={currentPath === '/about' ? 'page' : undefined} onClick={closeMenu}>About Us</a>
-          <a className="button mobile-nav-cta" href="/contact" onClick={closeMenu}>
+          <a href="/services" aria-current={currentPath === '/services' ? 'page' : undefined} onClick={closeMenu}>Services</a>
+          <a className="button mobile-nav-cta" href="mailto:hello@techieamigoes.com" onClick={closeMenu}>
             Start a Project <Icon name="arrow-up-right" size={16} />
           </a>
         </nav>
-        <a className="button small header-cta" href="/contact">
+        <a className="button small header-cta" href="mailto:hello@techieamigoes.com">
           Start a Project <Icon name="arrow-up-right" size={16} />
         </a>
         <ThemeToggle />
@@ -105,13 +97,14 @@ function Header() {
 }
 
 function Mockup({ variant = 0, compact = false }) {
-  const p = projects[variant % 3];
+  const scene = variant % 3;
+  const p = projects[variant % projects.length];
   return (
-    <div className={'mockup scene-' + variant + (compact ? ' compact' : '')} role="img" aria-label={p.name + ' fictional concept: desktop and mobile interface preview'}>
+    <div className={'mockup scene-' + scene + (compact ? ' compact' : '')} role="img" aria-label={p.name + ' fictional concept: desktop and mobile interface preview'}>
       <div className="mock-window">
         <div className="window-bar"><i /><i /><i /><span>{p.name.toLowerCase()} · concept preview</span></div>
         <div className="mock-nav"><b>{p.name.toUpperCase()}<em>®</em></b><span>Discover &nbsp; About &nbsp; Contact <Icon name="arrow-up-right" size={16} /></span></div>
-        {variant === 2 ? (
+        {scene === 2 ? (
           <div className="dashboard">
             <aside>Overview<br /><br />Projects<br /><br />Analytics<br /><br />Settings</aside>
             <div>
@@ -124,10 +117,10 @@ function Mockup({ variant = 0, compact = false }) {
         ) : (
           <div className="mock-body">
             <div>
-              <small>{variant === 0 ? 'SPACES FOR A SLOWER LIFE' : 'THOUGHTFULLY MADE. EVERY DAY.'}</small>
-              <h4>{variant === 0 ? <>Room to<br />feel at home.</> : <>Less, but<br />better.</>}</h4>
-              <p>{variant === 0 ? 'Considered spaces. Meaningful living.' : 'Objects with purpose. Designed to stay.'}</p>
-              <span className="mock-button">{variant === 0 ? 'Explore our spaces' : 'Shop the collection'} <Icon name="arrow-up-right" size={16} /></span>
+              <small>{scene === 0 ? 'SPACES FOR A SLOWER LIFE' : 'THOUGHTFULLY MADE. EVERY DAY.'}</small>
+              <h4>{scene === 0 ? <>Room to<br />feel at home.</> : <>Less, but<br />better.</>}</h4>
+              <p>{scene === 0 ? 'Considered spaces. Meaningful living.' : 'Objects with purpose. Designed to stay.'}</p>
+              <span className="mock-button">{scene === 0 ? 'Explore our spaces' : 'Shop the collection'} <Icon name="arrow-up-right" size={16} /></span>
             </div>
             <div className="mock-art"><div className="arch" /><div className="vase" /><div className="pedestal" /></div>
           </div>
@@ -188,7 +181,7 @@ function ServicesList() {
   return (
     <div className="services-list">
       {services.map((s, i) => (
-        <a className="service-line" key={s.slug} href={'/services/' + s.slug} aria-label={'Explore ' + s.title}>
+        <article className="service-line" id={s.slug} key={s.slug} aria-label={s.title}>
           <span className="service-line-number">0{i + 1}</span>
           <span className="service-line-icon"><Icon type={i} /></span>
           <div className="service-line-heading">
@@ -201,7 +194,7 @@ function ServicesList() {
             <span className="service-scope-cue">Explore scope &amp; deliverables</span>
           </div>
           <span className="service-line-action" aria-hidden="true"><Icon name="arrow-up-right" size={22} /></span>
-        </a>
+        </article>
       ))}
     </div>
   );
@@ -239,14 +232,13 @@ function ArticleGrid() {
     <div className="articles-grid">
       {articles.map((a, i) => (
         <article key={a.slug}>
-          <a href={'/insights/' + a.slug} className={'article-image article-' + i}>
+          <div className={'article-image article-' + i} aria-hidden="true">
             <TechVisual kind={[0, 3, 1][i]} />
             <span>{['A better first impression.', 'Designed for people.', 'Your next storefront.'][i]}</span>
-          </a>
+          </div>
           <p className="article-meta">{a.category} <span>· {a.time} min read</span></p>
           <h3><a href={'/insights/' + a.slug}>{a.title} <Icon name="arrow-up-right" size={16} /></a></h3>
           <p>{a.excerpt}</p>
-          <a className="article-read-link" href={'/insights/' + a.slug}>Read guide <Icon name="arrow-up-right" size={15} /></a>
         </article>
       ))}
     </div>
@@ -255,12 +247,16 @@ function ArticleGrid() {
 
 function Process() {
   return (
-    <section className="container section" id="process">
+    <section className="container section" id="approach">
       <Heading
-        label="HOW WE WORK TOGETHER"
-        title="From First Conversation to Launch."
-        copy="A clear, step-by-step workflow so you always know what is happening, what we need from you, and what comes next."
-      />
+        label="OUR APPROACH"
+        title="Good work takes shape, step by step."
+        copy="A considered process makes room for better questions, thoughtful design, and dependable delivery."
+      >
+        <div className="approach-sculpture" aria-hidden="true">
+          <span /><span /><span /><i />
+        </div>
+      </Heading>
       <div className="process-grid">
         <span className="process-track" aria-hidden="true" />
         {steps.map(([t, c, output], i) => (
@@ -286,16 +282,22 @@ function CTA() {
           <h2>Have a Project in Mind?<br />Let&apos;s Plan Your Next Step.</h2>
           <p>Tell us what you are building—whether it&apos;s a new website, an online store, or a custom web app. We&apos;ll respond within 1 business day with honest recommendations and next steps.</p>
           <div className="actions">
-            <a className="button white" href="/contact">
+            <a className="button white" href="mailto:hello@techieamigoes.com">
               Start Your Project <Icon name="arrow-up-right" size={16} />
             </a>
-            <a className="light-link" href="mailto:techieamigoes@gmail.com">
-              Email techieamigoes@gmail.com <Icon name="arrow-up-right" size={16} />
+            <a className="light-link" href="mailto:hello@techieamigoes.com">
+              Email hello@techieamigoes.com <Icon name="arrow-up-right" size={16} />
             </a>
           </div>
           <p className="cta-reassurance">Takes ~2 minutes · No obligation · Written scope before any commitment</p>
         </div>
         <div className="cta-art"><MotionMotif kind="launch" /></div>
+        <div className="cta-contact-grid">
+          <div><span>What we do</span><strong>Web, commerce &amp; product</strong></div>
+          <div><span>First step</span><strong>Clear scope together</strong></div>
+          <div><span>Response</span><strong>Within 1 business day</strong></div>
+          <div><span>Say hello</span><a href="mailto:hello@techieamigoes.com">hello@techieamigoes.com</a></div>
+        </div>
       </div>
     </section>
   );
@@ -308,31 +310,29 @@ function Footer() {
         <div>
           <Brand />
           <p>Websites, e-commerce stores, and custom web applications designed and built around real business goals.</p>
-          <a href="mailto:techieamigoes@gmail.com">techieamigoes@gmail.com <Icon name="arrow-up-right" size={16} /></a>
+          <a href="mailto:hello@techieamigoes.com">hello@techieamigoes.com <Icon name="arrow-up-right" size={16} /></a>
         </div>
         <div>
           <h3>Services</h3>
           {services.map((s) => (
-            <a href={'/services/' + s.slug} key={s.slug}>{s.short}</a>
+            <a href={'/services#' + s.slug} key={s.slug}>{s.short}</a>
           ))}
         </div>
         <div>
           <h3>Company</h3>
-          {[['About Us', '/about'], ['Our Work', '/work'], ['Our Process', '/about#process'], ['Tech Stack', '/services#technology'], ['Insights', '/insights'], ['Contact', '/contact']].map(([t, h]) => (
-            <a key={h} href={h}>{t}</a>
+          {[['Services', '/services'], ['Our Approach', '/services#approach'], ['Tech Stack', '/services#technology'], ['Start a Project', 'mailto:hello@techieamigoes.com']].map(([t, h]) => (
+            <a key={t} href={h}>{t}</a>
           ))}
         </div>
         <div>
           <h3>Start a Conversation</h3>
           <p>Share your goals, timeline, or rough idea—we&apos;ll help you shape a practical starting scope.</p>
-          <a className="footer-cta-link" href="/contact">Prepare a project brief <Icon name="arrow-up-right" size={16} /></a>
+          <a className="footer-cta-link" href="mailto:hello@techieamigoes.com">Prepare a project brief <Icon name="arrow-up-right" size={16} /></a>
         </div>
       </div>
       <div className="container footer-bottom">
         <span>© {new Date().getFullYear()} Techie Amigoes</span>
         <div>
-          <a href="/privacy">Privacy Policy</a>
-          <a href="/terms">Terms &amp; Conditions</a>
           <a href="#top">Back to top <Icon name="arrow-up" size={16} /></a>
         </div>
       </div>
@@ -488,7 +488,7 @@ function FAQSection() {
           <p className="eyebrow">CLEAR ANSWERS</p>
           <h2>Questions?<br />We&apos;ve Got Answers.</h2>
           <p>Planning a website or custom build often starts with a few practical questions. Want to learn how we work?</p>
-          <a className="text-link" href="/about">See our process &amp; approach <Icon name="arrow-up-right" size={16} /></a>
+          <a className="text-link" href="/services#approach">See our process &amp; approach <Icon name="arrow-up-right" size={16} /></a>
         </div>
         <div className="faq-list">
           {questions.map(([q, a]) => (
@@ -504,21 +504,105 @@ function FAQSection() {
 }
 
 function Home() {
-  return <NebulaHero />;
+  return (
+    <>
+      <NebulaHero />
+      <CTA />
+    </>
+  );
 }
 
-function PageIntro({ label, title, copy, prevHref = '/', prevLabel = 'Previous Page' }) {
-  const handleBack = (e) => {
-    if (typeof window !== 'undefined' && window.history.length > 1 && document.referrer.startsWith(location.origin)) {
-      e.preventDefault();
-      window.history.back();
-    }
-  };
+function StudioCards() {
+  const offers = [
+    { title: 'Websites with a point of view.', copy: 'Clear, expressive websites that make it easier for the right people to understand what you do.', slug: 'website-development', visual: 0 },
+    { title: 'Digital products built around people.', copy: 'Thoughtful storefronts and web applications that bring useful ideas to life.', slug: 'web-applications', visual: 1 },
+  ];
+  return (
+    <section className="container section studio-offers">
+      <Heading label="05 / WHAT WE MAKE" title={<>Form follows <em>feeling.</em></>} />
+      <div className="studio-offer-grid">
+        {offers.map((offer) => (
+          <article className="studio-offer-card" key={offer.slug}>
+            <TechVisual kind={offer.visual} />
+            <div>
+              <p className="eyebrow">{offer.slug === 'website-development' ? 'WEB DESIGN & DEVELOPMENT' : 'PRODUCT DESIGN & ENGINEERING'}</p>
+              <h3>{offer.title}</h3>
+              <p>{offer.copy}</p>
+              <a className="text-link" href={'/services#' + offer.slug}>Explore this service <Icon name="arrow-up-right" size={16} /></a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function StudioStats() {
+  const stats = [
+    ['04', 'steps from research to delivery'],
+    ['06', 'connected service capabilities'],
+    ['01 day', 'typical enquiry response'],
+    ['2–6 wks', 'planned first milestone'],
+  ];
+  return (
+    <section className="studio-stats" aria-label="How we work, in brief">
+      <div className="container studio-stats-grid">
+        {stats.map(([value, label]) => (
+          <div key={label}><strong>{value}</strong><span>{label}</span></div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function ServicesBackground() {
+  const [theme, setTheme] = useState('dark');
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const syncTheme = () => setTheme(root.dataset.theme === 'light' ? 'light' : 'dark');
+    syncTheme();
+    const observer = new MutationObserver(syncTheme);
+    observer.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div className={'services-tunnel-background theme-' + theme} aria-hidden="true">
+      {theme === 'light' ? (
+        <RibbonGlow
+          background="#F5F1E9"
+          color1="#9A7652"
+          color2="#514B43"
+          speed={36}
+          size={110}
+          hover={85}
+          style={{ minWidth: 0, minHeight: 0 }}
+        />
+      ) : (
+        <TunnelWrap
+          background="#070A12"
+          colors={{ list: ['#3B6CFF', '#8B5CF6', '#22D3EE'] }}
+          density={38}
+          dotSize={9}
+          speed={42}
+          tunnel={{ radius: 18, length: 100 }}
+          cursor={{ mode: 'steer', strength: 70 }}
+          style={{ minWidth: 0, minHeight: 0 }}
+        />
+      )}
+    </div>
+  );
+}
+
+function PageIntro({ label, title, copy }) {
   return (
     <section className="container page-intro">
-      <a className="prev-page-btn" href={prevHref} onClick={handleBack}>
-        <Icon name="arrow-left" size={15} /> {prevLabel}
-      </a>
+      <nav className="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{title}</span>
+      </nav>
       <p className="eyebrow">{label}</p>
       <h1>{title}</h1>
       {copy && <p>{copy}</p>}
@@ -593,8 +677,8 @@ function Contact() {
         <div>
           <h2>Your next chapter starts here.</h2>
           <p>Have a full brief ready, or still narrowing down your options? Either way, we&apos;d love to help you map out a practical first step.</p>
-          <a className="contact-email" href="mailto:techieamigoes@gmail.com">
-            techieamigoes@gmail.com <Icon name="arrow-up-right" size={16} />
+          <a className="contact-email" href="mailto:hello@techieamigoes.com">
+            hello@techieamigoes.com <Icon name="arrow-up-right" size={16} />
           </a>
           <div className="contact-note">
             <Icon type={4} />
@@ -665,10 +749,16 @@ function Detail({ kind, slug }) {
               <TechVisual kind={services.indexOf(item)} />
               <h2>Made around your business.</h2>
               <p>{item.description} We start by understanding your audience, goals and current setup, then agree a practical scope and technical approach with you.</p>
+              <h3>Problems we solve</h3>
+              <ul>
+                <li>Confusing messaging or journeys that make people leave before taking action</li>
+                <li>Layouts that feel inconsistent across desktop and mobile</li>
+                <li>A growing product or storefront that outgrew its original setup</li>
+              </ul>
               <h3>What we can plan together</h3>
               <ul>{item.items.map((t) => <li key={t}>{t}</li>)}</ul>
-              <h3>A clear path from brief to launch</h3>
-              <p>We agree requirements first, shape the design with your feedback, then build and review across relevant screen sizes. Integrations, content ownership, maintenance and handover are discussed before work begins.</p>
+              <h3>Typical timing and investment</h3>
+              <p>Most focused engagements begin from a written quote, with a practical first milestone usually planned over 2–6 weeks. Final timing and investment depend on scope, content readiness, integrations and feedback speed.</p>
               <h3>Define success before we start</h3>
               <p>Share your priorities, your audience and the tasks your website or product needs to support. We can identify essential features, plan the content and separate launch requirements from later improvements.</p>
             </>
@@ -717,14 +807,14 @@ function Legal({ terms }) {
         ['Project agreements', 'Website content is general information, not a binding quotation. Project scope, deliverables, fees, schedule, intellectual property, revisions and support must be agreed separately in writing before work starts.'],
         ['Concept work and content', 'Portfolio concepts are fictional design demonstrations and do not represent commissioned client work or measured outcomes. Site text, visual concepts and branding may not be republished as your own. Third-party marks remain the property of their owners.'],
         ['External services', 'Email and external links are provided for convenience. Those services operate under their own terms. We cannot guarantee the availability of this website or third-party services.'],
-        ['Questions', 'Contact techieamigoes@gmail.com for questions or a project-specific agreement. Nothing here excludes rights that cannot lawfully be excluded.'],
+        ['Questions', 'Contact hello@techieamigoes.com for questions or a project-specific agreement. Nothing here excludes rights that cannot lawfully be excluded.'],
       ]
     : [
-        ['Information you choose to share', 'The enquiry form prepares a draft in your email application. Your entries are not submitted to or stored by this website. If you send the draft, Techie Amigoes receives the information you include by email. Avoid sending passwords or sensitive personal information.'],
-        ['How enquiry information is used', 'Information you send is used to respond, understand your requirements and discuss potential work. Gmail and your chosen email provider process messages under their own privacy policies.'],
-        ['Cookies and technical information', 'This version does not use analytics, advertising cookies or website accounts. Your light or dark theme preference is saved in local storage on your device. The hosting provider may process technical request information to operate and protect the site. Google Fonts may receive standard connection information when typography loads.'],
+        ['Information you choose to share', 'When direct form submission is enabled, the information you submit is used to process and respond to your enquiry. Until an enquiry endpoint is configured, the form prepares a draft for you to send from your own email application. Avoid sending passwords or sensitive personal information.'],
+        ['How enquiry information is used', 'Information you send is used to respond, understand your requirements and discuss potential work. Email and form providers process submitted messages under their own privacy policies.'],
+        ['Cookies and technical information', 'The website may use analytics only when explicitly configured and disclosed. Your light or dark theme preference is saved in local storage on your device. The hosting provider may process technical request information to operate and protect the site. Google Fonts may receive standard connection information when typography loads.'],
         ['Retention and your choices', 'Correspondence is kept as needed for the conversation and any resulting business relationship or applicable obligations. Email us to ask about access, correction or deletion of information you have shared.'],
-        ['Contact', 'For privacy questions, email techieamigoes@gmail.com. This notice should be reviewed if analytics, direct form submission or other processing services are added.'],
+        ['Contact', 'For privacy questions, email hello@techieamigoes.com. This notice should be reviewed whenever analytics or direct form submission providers are added.'],
       ];
   return (
     <>
@@ -745,9 +835,14 @@ function NotFound() {
   return (
     <>
       <PageIntro label="404 / PAGE NOT FOUND" title="Let's get you back on track." copy="This page doesn't exist. Explore our services or tell us what you have in mind." />
-      <div className="container section">
-        <a className="button" href="/">Back to Home <Icon name="arrow-up-right" size={16} /></a>
-      </div>
+      <section className="container section not-found-panel">
+        <div className="not-found-code" aria-hidden="true">404</div>
+        <div className="not-found-actions">
+          <a className="button" href="/">Back to Home <Icon name="arrow-up-right" size={16} /></a>
+          <a className="text-link" href="/services">Explore services <Icon name="arrow-up-right" size={16} /></a>
+          <a className="text-link" href="/contact">Start a project <Icon name="arrow-up-right" size={16} /></a>
+        </div>
+      </section>
     </>
   );
 }
@@ -760,12 +855,14 @@ export default function App() {
     path === '/' ? <Home /> :
     path === '/services' ? (
       <>
-        <PageIntro
-          label="OUR SERVICES"
-          title="The right technology for your next move."
-          copy="Explore our capabilities. Scope and technology are selected around your project requirements."
-          prevHref="/"
-        />
+        <section className="services-tunnel-hero" aria-label="Techie Amigoes services introduction">
+          <ServicesBackground />
+          <PageIntro
+            label="OUR SERVICES"
+            title="The right technology for your next move."
+            copy="Explore our capabilities. Scope and technology are selected around your project requirements."
+          />
+        </section>
         <div className="trust-strip">
           <div className="container">
             {['Direct Builder Collaboration', 'Scope Agreed Upfront', 'Mobile-First & Accessible', 'Post-Launch Care & Handover'].map((t, i) => (
@@ -777,39 +874,15 @@ export default function App() {
           </div>
         </div>
         <section className="container section page-content"><ServicesList /></section>
+        <Process />
+        <StudioStats />
         <ScrollRibbon />
-        <IndustriesSection />
+        <StudioCards />
         <TechStackSection />
         <FAQSection />
-        <PagePager
-          prev={{ href: '/', label: 'Home (Intro)' }}
-          next={{ href: '/work', label: 'Our Work' }}
-        />
         <CTA />
       </>
     ) :
-    path === '/work' ? <Work /> :
-    path === '/about' ? <About /> :
-    path === '/contact' ? <Contact /> :
-    path === '/insights' ? (
-      <>
-        <PageIntro
-          label="INSIGHTS & RESOURCES"
-          title="A little clarity for your digital journey."
-          copy="Practical reading for businesses thinking about what to build next."
-          prevHref="/about"
-        />
-        <section className="container section page-content"><ArticleGrid /></section>
-        <PagePager
-          prev={{ href: '/about', label: 'About Us' }}
-          next={{ href: '/contact', label: 'Start a Project' }}
-        />
-        <CTA />
-      </>
-    ) :
-    path === '/privacy' ? <Legal /> :
-    path === '/terms' ? <Legal terms /> :
-    parts.length === 2 && ['services', 'work', 'insights'].includes(parts[0]) ? <Detail kind={parts[0]} slug={parts[1]} /> :
     <NotFound />;
 
   useEffect(() => {
@@ -836,7 +909,6 @@ export default function App() {
 
   return (
     <div id="top" className={isSubpage ? 'subpage-shell' : ''}>
-      {isSubpage && <CrownSplashBackground />}
       <a className="skip-link" href="#main">Skip to content</a>
       <Header />
       <div className="reading-progress" aria-hidden="true" />

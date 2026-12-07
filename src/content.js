@@ -1,12 +1,6 @@
 export const routeMeta = {
-  '/': ['Websites, E-commerce & Web Apps', 'Techie Amigoes designs and builds fast, accessible websites, e-commerce stores, and custom web applications for ambitious businesses and founders.'],
-  '/services': ['Web Design, E-commerce & App Services', 'Website development, e-commerce storefronts, custom web applications, UI/UX design, maintenance, and technical SEO tailored to your business goals.'],
-  '/about': ['About Us', 'Meet the approach behind Techie Amigoes: thoughtful UX design, practical web engineering, and transparent communication from discovery to launch.'],
-  '/work': ['Our Work & Design Concepts', 'Explore three clearly labelled fictional concepts for business websites, e-commerce storefronts, and custom web applications.'],
-  '/contact': ['Start a Project', 'Tell Techie Amigoes about your project. Prepare an enquiry brief or schedule a conversation around your goals, scope, and timeline.'],
-  '/insights': ['Insights & Resources', 'Practical guides for businesses planning a new website, storefront redesign, or digital product strategy.'],
-  '/privacy': ['Privacy Policy', 'How website enquiries and technical information are handled by Techie Amigoes.'],
-  '/terms': ['Terms & Conditions', 'Information about using the Techie Amigoes website and scoping project work.'],
+  '/': ['Digital Experiences for Ambitious Businesses', 'Techie Amigoes brings strategy, thoughtful design, and dependable technology together to make useful, memorable digital experiences.'],
+  '/services': ['Digital Design & Development Services', 'Explore thoughtful website design, e-commerce, product development, and digital services shaped around your business goals.'],
 };
 
 export const services = [
@@ -56,13 +50,23 @@ export const projects = [
     approach: 'A compact sidebar, legible hierarchy and restrained data visualisation separate everyday actions from supporting information.',
     items: ['Dashboard architecture', 'Project navigation', 'Task overview', 'Responsive application interface'],
   },
+  {
+    slug: 'stillform',
+    name: 'Stillform',
+    category: 'Product Website',
+    focus: 'Material-led storytelling & considered product discovery',
+    description: 'A product website concept for a small-batch furniture maker, balancing tactile details with a simple path to enquire.',
+    brief: 'Explore how a furniture maker could communicate material, craft, and made-to-order pieces online.',
+    approach: 'Warm stone tones, generous imagery, and an editorial type scale put the materials first while keeping the route to an enquiry clear.',
+    items: ['Material-led homepage', 'Collection storytelling', 'Responsive product pages', 'Made-to-order enquiry journey'],
+  },
 ];
 
 export const steps = [
-  ['Discover', 'We align on your business goals, target audience, core features, and project priorities before writing a line of code.', 'Written scope & roadmap'],
-  ['Design', 'We map user journeys, create wireframes, and refine visual layouts with your feedback until every screen feels clear.', 'Interactive UI direction'],
-  ['Develop', 'We build fast, accessible, responsive code tested across desktop and mobile viewports—with clean structure for SEO.', 'Tested staging build'],
-  ['Launch & Grow', 'We handle launch checks, hand over documentation clearly, and support ongoing updates as your business evolves.', 'Launch checklist & support'],
+  ['Research', 'We learn about your audience, goals, constraints, and the work your digital experience needs to do.', 'A shared brief and clear priorities'],
+  ['Form', 'We shape structure, content, and visual direction into a responsive experience you can review early.', 'A considered, testable design'],
+  ['Matter', 'We build the details that make the experience useful: accessible interactions, content, integrations, and performance.', 'A working, quality-checked build'],
+  ['Delivery', 'We prepare launch, hand over the work clearly, and leave you with a practical path for what comes next.', 'A confident launch and useful handover'],
 ];
 
 export const questions = [
@@ -70,7 +74,7 @@ export const questions = [
   ['How long does a website or app take to build?', 'Timing depends on scope, content readiness, and feedback speed. We set realistic milestones together during discovery so you know what to expect at every stage.'],
   ['Can you redesign or improve an existing website?', 'Yes. Share your current site and goals—we review its structure, speed, and UX before recommending what to keep, refine, or rebuild.'],
   ['Will I be able to update the website myself after launch?', 'Yes, when content editing is part of your requirements. We plan a suitable management setup and provide clear handover guidance so your team stays in control.'],
-  ['How do I start a project or request a quote?', 'Use our contact form or email techieamigoes@gmail.com with your goals, preferred service, and rough timeline. We reply within 1 business day with clear next steps.'],
+  ['How do I start a project or request a quote?', 'Use our contact form or email hello@techieamigoes.com with your goals, preferred service, and rough timeline. We reply within 1 business day with clear next steps.'],
 ];
 
 export const articles = [
@@ -78,7 +82,7 @@ export const articles = [
     slug: 'professional-website',
     title: 'Why Every Growing Business Needs a Professional Website',
     category: 'Business & Strategy',
-    time: 4,
+    time: 2,
     excerpt: 'Give your business a useful digital home, with a clear message and an easy next step.',
     sections: [
       ['A place shaped around your customers', 'Social channels help people discover you. A dedicated website gives you more control over your message, navigation and presentation. Start with what customers repeatedly ask: what you do, who it is for and how to get in touch.'],
@@ -91,7 +95,7 @@ export const articles = [
     slug: 'design-mistakes',
     title: 'Website Design Mistakes That Can Cost You Customers',
     category: 'Design & Experience',
-    time: 5,
+    time: 2,
     excerpt: 'The small points of friction that make a good business harder to choose, and where to start fixing them.',
     sections: [
       ['An unclear first impression', 'Visitors should quickly understand what your business offers. Replace vague headlines with concrete language and put your most useful message near the top of the page.'],
@@ -105,7 +109,7 @@ export const articles = [
     slug: 'ecommerce-strategy',
     title: 'E-commerce vs. Traditional Business: Choosing the Right Digital Strategy',
     category: 'E-commerce',
-    time: 4,
+    time: 2,
     excerpt: 'Start with your customers and operations before choosing how to sell online.',
     sections: [
       ['Start with how people buy', 'Some customers need advice before purchasing. Others already know what they want. Understand whether a catalogue, enquiry flow or complete checkout best serves that behaviour.'],

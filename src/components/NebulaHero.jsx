@@ -1,5 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Icon from './Icon';
+import RibbonGlow from './originkit/ui/ribbon-glow';
 
 const PARTICLE_COUNT = 20000;
 
@@ -35,49 +36,28 @@ function createNebulaBuffers() {
   const colors = new Float32Array(PARTICLE_COUNT * 3);
   const meta = new Float32Array(PARTICLE_COUNT * 3); // [size, isStar, phase]
 
-  const cxs = [-45, 40, 0, -20, 55];
-  const cys = [10, -15, 25, -30, 20];
-  const czs = [-30, 35, 0, 40, -40];
-  const hues = [0.92, 0.72, 0.58, 0.07, 0.78];
-  const spread = 40;
-
   for (let i = 0; i < PARTICLE_COUNT; i++) {
     const idx = i * 3;
-    const isStar = i % 8 === 0;
+    const strand = i % 8;
+    const t = Math.floor(i / 8) / (PARTICLE_COUNT / 8) * Math.PI * 2;
+    const phase = strand * Math.PI / 4;
+    const tube = 15 + gaussian(i) * 1.8;
+    const twist = t * 3 + phase;
+    const orbit = t * 2 + phase * 0.18;
+    const radius = 44 + Math.cos(twist) * tube;
+    const isStar = i % 11 === 0;
+    positions[idx] = radius * Math.cos(orbit) + gaussian(i + 300) * 0.9;
+    positions[idx + 1] = radius * Math.sin(orbit) + gaussian(i + 400) * 0.9;
+    positions[idx + 2] = Math.sin(twist) * tube + gaussian(i + 500) * 0.9;
 
-    if (isStar) {
-      const u = rnd(i * 1.7) * Math.PI * 2;
-      const v = Math.acos(2 * rnd(i * 2.9) - 1);
-      const r = 160 + rnd(i * 4.1) * 90;
-      positions[idx] = r * Math.sin(v) * Math.cos(u);
-      positions[idx + 1] = r * Math.sin(v) * Math.sin(u);
-      positions[idx + 2] = r * Math.cos(v);
-
-      const [cr, cg, cb] = hslToRgb(0.6, 0.25, 0.72);
-      colors[idx] = cr;
-      colors[idx + 1] = cg;
-      colors[idx + 2] = cb;
-      meta[idx] = 1.6 + rnd(i * 3.3) * 2.0;
-      meta[idx + 1] = 1.0;
-      meta[idx + 2] = i;
-    } else {
-      const c = i % 5;
-      positions[idx] = cxs[c] + gaussian(i) * spread * 1.4;
-      positions[idx + 1] = cys[c] + gaussian(i + 100) * spread * 0.7;
-      positions[idx + 2] = czs[c] + gaussian(i + 200) * spread * 1.4;
-
-      const [cr, cg, cb] = hslToRgb(
-        hues[c] + (rnd(i * 5.1) - 0.5) * 0.08,
-        0.92,
-        0.34 + 0.30 * rnd(i * 7.7)
-      );
-      colors[idx] = cr;
-      colors[idx + 1] = cg;
-      colors[idx + 2] = cb;
-      meta[idx] = 2.6 + rnd(i * 6.7) * 3.8;
-      meta[idx + 1] = 0.0;
-      meta[idx + 2] = i * 0.01;
-    }
+    const tone = isStar ? 0.76 + rnd(i * 3.3) * 0.18 : 0.34 + rnd(i * 7.7) * 0.38;
+    const [cr, cg, cb] = hslToRgb(0.09 + rnd(i * 5.1) * 0.045, 0.13, tone);
+    colors[idx] = cr;
+    colors[idx + 1] = cg;
+    colors[idx + 2] = cb;
+    meta[idx] = isStar ? 2.1 + rnd(i * 3.3) * 2.2 : 2.4 + rnd(i * 6.7) * 3.2;
+    meta[idx + 1] = isStar ? 1.0 : 0.0;
+    meta[idx + 2] = i * 0.01;
   }
 
   return { positions, colors, meta };
@@ -97,6 +77,7 @@ function compileShader(gl, type, source) {
 
 export default function NebulaHero() {
   const canvasRef = useRef(null);
+  const [theme, setTheme] = useState('light');
   const interactionRef = useRef({
     yawOffset: 0,
     pitchOffset: 0.08,
@@ -108,11 +89,21 @@ export default function NebulaHero() {
   });
 
   useEffect(() => {
+    const root = document.documentElement;
+    const syncTheme = () => setTheme(root.dataset.theme === 'dark' ? 'dark' : 'light');
+    syncTheme();
+    const observer = new MutationObserver(syncTheme);
+    observer.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (theme !== 'dark') return undefined;
     const canvas = canvasRef.current;
     if (!canvas) return undefined;
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const gl = canvas.getContext('webgl', { alpha: false, antialias: true, powerPreference: 'high-performance' });
+    const gl = canvas.getContext('webgl', { alpha: true, antialias: true, powerPreference: 'high-performance' });
     if (!gl) return undefined;
 
     const vsSource = `
@@ -217,7 +208,7 @@ export default function NebulaHero() {
 
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
-    gl.clearColor(4 / 255, 1 / 255, 10 / 255, 1);
+    gl.clearColor(0, 0, 0, 0);
 
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
     let width = 1200;
@@ -275,7 +266,7 @@ export default function NebulaHero() {
       gl.deleteShader(vs);
       gl.deleteShader(fs);
     };
-  }, []);
+  }, [theme]);
 
   const onPointerDown = (e) => {
     interactionRef.current.dragging = true;
@@ -307,36 +298,52 @@ export default function NebulaHero() {
   return (
     <section
       className="nebula-hero"
-      aria-label="Techie Amigoes cosmic particle opening"
+      aria-label="Techie Amigoes digital experiences"
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
     >
-      <canvas ref={canvasRef} className="nebula-canvas" aria-hidden="true" />
-      <div className="nebula-vignette" aria-hidden="true" />
+      {theme === 'light' ? (
+        <div className="nebula-ribbon-background" aria-hidden="true">
+          <RibbonGlow
+            background="#F5F1E9"
+            color1="#9A7652"
+            color2="#514B43"
+            speed={36}
+            size={110}
+            hover={85}
+            style={{ minWidth: 0, minHeight: 0 }}
+          />
+        </div>
+      ) : (
+        <>
+          <canvas ref={canvasRef} className="nebula-canvas" aria-hidden="true" />
+          <div className="nebula-vignette" aria-hidden="true" />
+        </>
+      )}
       <div className="container nebula-content">
         <p className="eyebrow nebula-eyebrow">
           <span className="status-dot" /> TECHIE AMIGOES · DIGITAL GROWTH PARTNER
         </p>
         <h1>
-          Websites, Stores &amp; Web Apps Built to <span>Move Your Business Forward.</span>
+          Digital experiences with <span className="serif-accent">a human point of view.</span>
         </h1>
         <p className="nebula-lead">
-          We partner with ambitious businesses and founders to design and build fast, accessible websites, e-commerce storefronts, and custom web applications—scoped clearly before a line of code is written.
+          We bring strategy, thoughtful design, and dependable technology together to help ambitious businesses make their next move.
         </p>
         <div className="actions nebula-actions">
           <a className="button" href="/services">
             Explore Services <Icon name="arrow-up-right" size={16} />
           </a>
-          <a className="nebula-secondary" href="/contact">
-            Start Your Project <Icon name="arrow-up-right" size={16} />
+          <a className="nebula-secondary" href="mailto:hello@techieamigoes.com">
+            Start a Project <Icon name="arrow-up-right" size={16} />
           </a>
         </div>
         <div className="hero-principles nebula-principles">
-          <span>Free discovery call</span>
-          <span>Written scope upfront</span>
-          <span>Reply within 1 business day</span>
+          <span>Independent thinking</span>
+          <span>Thoughtful digital craft</span>
+          <span>Clear scope, always</span>
         </div>
       </div>
       <a className="nebula-scroll-cue" href="/services" aria-label="Go to Services page">

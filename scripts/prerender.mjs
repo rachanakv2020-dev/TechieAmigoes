@@ -8,10 +8,8 @@ import { services, projects, articles, questions, routeMeta } from '../src/conte
 const base = (process.env.SITE_URL || 'https://techie-amigoes-fdkc.vercel.app').replace(/\/$/, '');
 
 const routes = [
-  ...Object.entries(routeMeta).map(([path, [title, description]]) => [path, title, description]),
-  ...services.map((s) => ['/services/' + s.slug, s.title, s.description]),
-  ...projects.map((p) => ['/work/' + p.slug, p.name + ' — Fictional Concept', p.description]),
-  ...articles.map((a) => ['/insights/' + a.slug, a.title, a.excerpt]),
+  ['/', 'Websites, E-commerce & Web Apps', routeMeta['/'][1]],
+  ['/services', 'Web Design, E-commerce & App Services', routeMeta['/services'][1]],
 ];
 
 const escape = (s) => s.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
@@ -25,7 +23,7 @@ function buildSchemas(path, title, description, canonical) {
       '@type': 'ProfessionalService',
       name: 'Techie Amigoes',
       url: base,
-      email: 'techieamigoes@gmail.com',
+      email: 'hello@techieamigoes.com',
       logo: `${base}/techieamigoes-icon.jpg`,
       description,
       serviceType: services.map((s) => s.title),

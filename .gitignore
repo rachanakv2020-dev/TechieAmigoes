@@ -6,3 +6,4 @@ dist/
 qa/
 .npm-cache/
 .openai/
+.originkit/

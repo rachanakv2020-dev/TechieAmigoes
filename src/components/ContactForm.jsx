@@ -28,7 +28,7 @@ export default function ContactForm({ services }) {
         setStatus('Your enquiry has been submitted. We aim to reply within 1 business day.');
         form.reset();
       } catch {
-        setStatus('Your enquiry could not be sent. Try again or email techieamigoes@gmail.com directly.');
+        setStatus('Your enquiry could not be sent. Try again or email hello@techieamigoes.com directly.');
       } finally {
         setBusy(false);
       }
@@ -40,8 +40,8 @@ export default function ContactForm({ services }) {
       .map(([k, v]) => `${k}: ${v}`)
       .join('\n\n');
     setDraft({
-      mail: `mailto:techieamigoes@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
-      gmail: `https://mail.google.com/mail/?view=cm&fs=1&to=techieamigoes%40gmail.com&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
+      mail: `mailto:hello@techieamigoes.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
+      gmail: `https://mail.google.com/mail/?view=cm&fs=1&to=hello%40techieamigoes.com&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
     });
     setStatus('Your draft is ready. Choose an email app below, review the message, and press Send there. Nothing has been sent yet.');
     setBusy(false);
@@ -60,7 +60,7 @@ export default function ContactForm({ services }) {
       <div className="form-row">
         <label>
           Your name <span>*</span>
-          <input name="name" required autoComplete="name" maxLength={100} placeholder="Alex Morgan" />
+          <input name="name" required autoComplete="name" maxLength={100} placeholder="Your name" />
         </label>
         <label>
           Email address <span>*</span>
@@ -95,7 +95,12 @@ export default function ContactForm({ services }) {
         </label>
         <label>
           Project budget <small>(optional)</small>
-          <input name="budget" maxLength={100} placeholder="Estimated range or to discuss" />
+          <select name="budget" defaultValue="">
+            <option value="">Still to discuss</option>
+            <option>₹15k–30k</option>
+            <option>₹30k–75k</option>
+            <option>₹75k+</option>
+          </select>
         </label>
       </div>
       <label>

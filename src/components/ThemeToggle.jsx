@@ -16,7 +16,7 @@ export default function ThemeToggle() {
     }
     function apply(next) {
       document.documentElement.dataset.theme = next;
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'dark' ? '#090b10' : '#ffffff');
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'dark' ? '#090b10' : '#f5f2ec');
       setTheme(next);
     }
     sync();
@@ -31,7 +31,7 @@ export default function ThemeToggle() {
   function toggle() {
     const next = theme === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = next;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'dark' ? '#090b10' : '#ffffff');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'dark' ? '#090b10' : '#f5f2ec');
     try { localStorage.setItem(key, next); } catch { /* The toggle still works without persistence. */ }
     setTheme(next);
   }

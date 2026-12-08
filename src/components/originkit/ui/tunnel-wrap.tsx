@@ -4,7 +4,6 @@
 
 import * as React from "react"
 import { useEffect, useRef } from "react"
-import { animate, motionValue } from "motion/react"
 
 /**
  * framer-motion's `animate()` option bag. `AnimationOptions` is not exported by
@@ -754,7 +753,7 @@ function __OriginkitBase_QuantumTunnel(props: Props) {
     /* The cursor gate. A MotionValue read by the loop with .get(), never a
      * setState — and the Transition lives in a ref so changing it cannot land in
      * the GL effect's deps and rebuild the context (rule 6). */
-    const gateMV = useRef(motionValue(0)).current
+    const gateRef = useRef({ value: 0, from: 0, to: 0, start: 0, dur: 500 })
     const transitionRef = useRef(transition)
     transitionRef.current = transition
 
@@ -1057,12 +1056,16 @@ function __OriginkitBase_QuantumTunnel(props: Props) {
         ro.observe(canvas)
 
         /* ---- pointer: steering (the original's gesture) or the brush ---- */
-        let gateAnim: { stop: () => void } | null = null
         const gateTo = (to: number) => {
             if (mouse.current.target === to) return
             mouse.current.target = to
-            gateAnim?.stop()
-            gateAnim = animate(gateMV, to, transitionRef.current)
+            const g = gateRef.current
+            const elapsed = Math.min(1, (performance.now() - g.start) / Math.max(1, g.dur))
+            const eased = 1 - Math.pow(1 - elapsed, 3)
+            g.from = g.from + (g.to - g.from) * eased
+            g.to = to
+            g.start = performance.now()
+            g.dur = ((transitionRef.current?.duration ?? 0.5) * 1000)
         }
         const onMouseMove = (e: MouseEvent) => {
             const L = live.current
@@ -1144,8 +1147,11 @@ function __OriginkitBase_QuantumTunnel(props: Props) {
             // together, and 0 leaves Steer indistinguishable from Off.
             m.x += ((steering ? m.tx * L.steerGain : 0) - m.x) * k
             m.y += ((steering ? m.ty * L.steerGain : 0) - m.y) * k
-            // Cursor gate: the Transition control owns the easing, the loop reads.
-            m.active = gateMV.get()
+            const g = gateRef.current
+            const gt = Math.min(1, (now - g.start) / Math.max(1, g.dur))
+            const ge = 1 - Math.pow(1 - gt, 3)
+            g.value = g.from + (g.to - g.from) * ge
+            m.active = g.value
 
             // Linear, because that is the space three's uniforms were in.
             const bg = parseLinearColor(L.bgColor)

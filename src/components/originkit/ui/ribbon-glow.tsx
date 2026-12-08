@@ -365,6 +365,11 @@ export default function RibbonGlow(props: RibbonGlowProps) {
         const pointer = trackPointer(root)
         const ptr = pointer.p
 
+        const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)")
+        let reduced = motionQuery.matches
+        let inView = true
+        let visible = !document.hidden
+
         // Eased pointer state, in CSS px (y down) and CSS px per second.
         let mx = 0
         let my = 0
@@ -375,12 +380,18 @@ export default function RibbonGlow(props: RibbonGlowProps) {
         let last = -1
         let clock = 0
 
-        const render = (now: number) => {
-            raf = requestAnimationFrame(render)
+        const drawFrame = (now: number, scheduleNext: boolean) => {
+            if (scheduleNext && !reduced && inView && visible) {
+                raf = requestAnimationFrame((ts) => drawFrame(ts, true))
+            } else {
+                raf = 0
+            }
             const dt = last < 0 ? 0 : clampN((now - last) / 1000, 0, 0.05)
             last = now
             const v = vRef.current
-            clock = (clock + dt * v.speed) % 3600
+            if (!reduced) {
+                clock = (clock + dt * v.speed) % 3600
+            }
 
             const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR)
             const cw = canvas.clientWidth || 1200
@@ -395,7 +406,7 @@ export default function RibbonGlow(props: RibbonGlowProps) {
 
             // Presence fades in and out; position is lightly smoothed; velocity
             // is the smoothed derivative of that position.
-            const present = ptr.inside ? 1 : 0
+            const present = !reduced && ptr.inside ? 1 : 0
             if (present && on < 0.02) {
                 mx = ptr.tx
                 my = ptr.ty
@@ -449,9 +460,53 @@ export default function RibbonGlow(props: RibbonGlowProps) {
             gl.drawArrays(gl.TRIANGLES, 0, 3)
         }
 
-        raf = requestAnimationFrame(render)
+        const syncPlayback = () => {
+            if (!reduced && inView && visible) {
+                if (!raf) {
+                    last = -1
+                    raf = requestAnimationFrame((ts) => drawFrame(ts, true))
+                }
+            } else if (raf) {
+                cancelAnimationFrame(raf)
+                raf = 0
+            }
+        }
+
+        const io = new IntersectionObserver(
+            (entries) => {
+                inView = entries[0]?.isIntersecting ?? true
+                syncPlayback()
+            },
+            { threshold: 0.01 }
+        )
+        io.observe(root)
+
+        const onVisibility = () => {
+            visible = !document.hidden
+            syncPlayback()
+        }
+        const onMotion = () => {
+            reduced = motionQuery.matches
+            if (reduced) {
+                drawFrame(performance.now(), false)
+            }
+            syncPlayback()
+        }
+
+        document.addEventListener("visibilitychange", onVisibility)
+        motionQuery.addEventListener("change", onMotion)
+
+        if (reduced) {
+            drawFrame(performance.now(), false)
+        } else {
+            syncPlayback()
+        }
+
         return () => {
-            cancelAnimationFrame(raf)
+            if (raf) cancelAnimationFrame(raf)
+            io.disconnect()
+            document.removeEventListener("visibilitychange", onVisibility)
+            motionQuery.removeEventListener("change", onMotion)
             pointer.dispose()
             target.dispose()
             gl.deleteVertexArray(vao)

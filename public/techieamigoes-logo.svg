@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="44" viewBox="0 0 220 44" fill="none">
+  <defs>
+    <linearGradient id="ta-mark-grad" x1="2" y1="6" x2="46" y2="38" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="52%" stop-color="#155CF6"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </linearGradient>
+    <linearGradient id="ta-mark-swoosh" x1="4" y1="40" x2="48" y2="4" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#155CF6"/>
+      <stop offset="55%" stop-color="#7C3AED"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+  </defs>
+  <g>
+    <path d="M4.5 12.5C5.2 9.8 7.2 8.5 10 8.5H24.5L22 14.2H16.2L11.8 32.5H5.8L10.2 14.2H4L4.5 12.5Z" fill="url(#ta-mark-grad)"/>
+    <path d="M26.5 8.5H31.5L40.5 32.5H34.2L32.4 27.3H23L20.2 32.5H14.2L26.5 8.5ZM25.2 22.4H30.7L28.6 16L25.2 22.4Z" fill="url(#ta-mark-grad)"/>
+    <path d="M5 31.8C2.2 36.4 7.1 41.4 17.1 36.4C27.6 31 38.2 20.6 41.4 11.9C42.9 7.8 40.9 5 36.9 5.8C41.4 6.4 41.7 9.8 38.8 14.3C34.1 21.7 24.5 30 15.3 34.4C8.1 37.9 4.6 35.6 6.2 31.8H5Z" fill="url(#ta-mark-swoosh)"/>
+  </g>
+  <line x1="50" y1="9" x2="50" y2="35" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.25"/>
+  <text x="61" y="28" fill="currentColor" font-family="'Space Grotesk', 'Geist', system-ui, sans-serif" font-size="20" font-weight="700" letter-spacing="-0.03em">TechieAmigoes</text>
+</svg>

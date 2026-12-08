@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="ta-grad" x1="10" y1="14" x2="54" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="52%" stop-color="#155CF6"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </linearGradient>
+    <linearGradient id="ta-swoosh" x1="12" y1="52" x2="54" y2="14" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#155CF6"/>
+      <stop offset="55%" stop-color="#7C3AED"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#0B1325"/>
+  <path d="M12 22.5C12.8 19.5 14.9 18 18 18H33.5L30.8 24.2H24.6L19.9 44H13.4L18.1 24.2H11.5L12 22.5Z" fill="url(#ta-grad)"/>
+  <path d="M35.5 18H40.8L50.5 44H43.8L41.8 38.4H31.8L28.8 44H22.2L35.5 18ZM34.1 33.1H40L37.8 26.2L34.1 33.1Z" fill="url(#ta-grad)"/>
+  <path d="M12.5 43.2C9.5 48.2 14.8 53.6 25.5 48.2C36.8 42.4 48.2 31.2 51.6 21.8C53.2 17.4 51.1 14.4 46.8 15.2C51.6 15.9 51.9 19.5 48.8 24.4C43.8 32.3 33.4 41.3 23.6 46.1C15.9 49.9 12.1 47.4 13.8 43.2H12.5Z" fill="url(#ta-swoosh)"/>
+</svg>
